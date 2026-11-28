@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
-import { Analytics } from '@vercel/analytics/react'; 
 import ReactGA from 'react-ga4';
 
 // Pages Import
@@ -134,7 +133,6 @@ function AppContent() {
       
       <Footer /> 
       <BottomNav />
-      <Analytics /> 
     </div>
   );
 }

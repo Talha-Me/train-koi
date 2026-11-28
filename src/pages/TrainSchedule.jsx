@@ -17,6 +17,12 @@ const getCleanSlug = (trainName) => {
   return nameToProcess.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
 };
 
+const BACKEND_URL = typeof window !== 'undefined' && 
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+  ? "http://localhost:5001" 
+  : "https://train-koi.onrender.com";
+const API_BASE_URL = `${BACKEND_URL}/api`;
+
 const TrainSchedule = () => {
   const navigate = useNavigate();
   const { trainSlug } = useParams(); 
@@ -36,7 +42,7 @@ const TrainSchedule = () => {
     let isMounted = true;
     const fetchLiveStatus = async () => {
       try {
-        const response = await fetch('/api/live-trains');
+        const response = await fetch(`${API_BASE_URL}/live-trains`);
         if (response.ok) {
           const data = await response.json();
           if (isMounted && data && data.trains) {
@@ -53,7 +59,7 @@ const TrainSchedule = () => {
     };
 
     fetchLiveStatus();
-    const interval = setInterval(fetchLiveStatus, 15000);
+    const interval = setInterval(fetchLiveStatus, 45000);
     return () => {
       isMounted = false;
       clearInterval(interval);

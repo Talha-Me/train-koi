@@ -864,7 +864,7 @@ const HomePage = () => {
 
   useEffect(() => {
     fetchLiveTrainsData();
-    const interval = setInterval(fetchLiveTrainsData, 10000);
+    const interval = setInterval(fetchLiveTrainsData, 35000);
     return () => clearInterval(interval);
   }, []);
 
