@@ -34,7 +34,7 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 
 // Google Analytics Initialize
-const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
+const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || "G-LQ6C64TRQH";
 if (GA_ID) {
   try {
     ReactGA.initialize(GA_ID);
