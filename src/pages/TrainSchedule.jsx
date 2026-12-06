@@ -9,6 +9,7 @@ import {
   Luggage, RefreshCw
 } from 'lucide-react';
 import Navbar from './components/Navbar';
+import AdsterraAd from '../components/AdsterraAd';
 
 const getCleanSlug = (trainName) => {
   if (!trainName) return "";
@@ -805,6 +806,9 @@ const TrainSchedule = () => {
             )}
           </div>
         )}
+
+        {/* Clean 320x50 Banner Below Search/Filter */}
+        <AdsterraAd type="banner-320x50" style={{ margin: '8px auto 16px' }} />
 
         {/* লিস্ট ভিউ (লিস্টের ট্রেনের কার্ডসমূহ) */}
         {!selectedTrain ? (
