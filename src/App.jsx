@@ -62,6 +62,26 @@ function AppContent() {
     }
   }, [location]);
 
+  // Adsterra Social Bar (runs on all public pages, excluded on admin/settings)
+  useEffect(() => {
+    const SOCIAL_BAR_SRC = 'https://bauval.org/14/f244f79d0516479f83d424aeede42378';
+    const isExcluded = ['/admin-upload', '/settings'].includes(location.pathname);
+    const existing = document.querySelector(`script[src="${SOCIAL_BAR_SRC}"]`);
+
+    if (isExcluded) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    if (!existing) {
+      const script = document.createElement('script');
+      script.src = SOCIAL_BAR_SRC;
+      script.async = true;
+      script.setAttribute('data-cfasync', 'false');
+      document.body.appendChild(script);
+    }
+  }, [location.pathname]);
+
   // Capacitor Back Button Handler (Native App Check)
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
