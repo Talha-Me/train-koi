@@ -5,6 +5,7 @@ import {
   Radio, Check, WifiOff, Search, ArrowUpRight, X
 } from 'lucide-react';
 import Navbar from './components/Navbar';
+import AdsterraAd from '../components/AdsterraAd';
 import { newsData as staticNews } from '../data/newsData';
 
 const PAGE_SIZE = 12;
@@ -259,6 +260,7 @@ const NewsList = () => {
 
       <main className="nl-main">
         <NoticeText className="nl-notice-strip" />
+        <AdsterraAd type="banner-320x50" style={{ margin: '8px auto 16px' }} />
 
         <div className="nl-layout">
           {/* Feed */}
