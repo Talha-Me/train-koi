@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import Navbar from './components/Navbar';
 import { newsData as staticNews } from '../data/newsData';
+import AdsterraAd from '../components/AdsterraAd';
 
 /* =====================================================================
    ADSENSE SETTINGS
@@ -494,8 +495,7 @@ const NewsDetail = () => {
             return (
               <React.Fragment key={i}>
                 {node}
-                {i === topAdAfter && <AdSlot key={`${adKey}-top`} slot={AD_SLOTS.top} />}
-                {i === midAdAfter && <AdSlot key={`${adKey}-mid`} slot={AD_SLOTS.middle} />}
+                {i === midAdAfter && <AdsterraAd type="banner-320x50" />}
               </React.Fragment>
             );
           })}
@@ -508,7 +508,7 @@ const NewsDetail = () => {
 
       {/* End */}
       <section className="nd-end">
-        <AdSlot key={`${adKey}-bottom`} slot={AD_SLOTS.bottom} />
+        <AdsterraAd type="banner-300x250" style={{ marginBottom: '20px' }} />
         <div className="nd-ticket">
           <p>তথ্যটি কাজে লাগলে অন্য যাত্রীদের সাথে শেয়ার করুন</p>
           <button className="nd-btn" onClick={handleShare}>
