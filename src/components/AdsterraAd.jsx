@@ -1,10 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
 /**
- * Clean, Non-Intrusive Adsterra Ad Component for TrainKoi
- * - Uses isolated iframe srcDoc for 320x50 and 300x250 banners so multiple units never collide on window.atOptions
- * - Uses useEffect/useRef for Native Banner
- * - Includes fixed min-height wrappers to prevent Cumulative Layout Shift (CLS)
+ * Clean, Direct-DOM Adsterra Ad Component for TrainKoi
+ * - Injects scripts directly into the real page DOM (so Adsterra verifies trainkoi.com domain properly)
+ * - Uses a sequential load queue for atOptions banners so multiple banners on the same page never collide
  */
 const ADSTERRA_UNITS = {
   'banner-320x50': {
@@ -24,67 +23,93 @@ const ADSTERRA_UNITS = {
 const NATIVE_CONTAINER_ID = 'container-f2d105463586b580aac0a7cc2635a0d4';
 const NATIVE_SCRIPT_SRC = 'https://bauval.org/21/f2d105463586b580aac0a7cc2635a0d4';
 
-const AdsterraAd = ({ type = 'banner-320x50', style = {}, label = true }) => {
-  const nativeWrapperRef = useRef(null);
+// Sequential queue so multiple atOptions banners never overwrite each other's window.atOptions
+let bannerQueue = Promise.resolve();
+
+const AdsterraAd = ({ type = 'banner-320x50', style = {}, label = false }) => {
+  const containerRef = useRef(null);
 
   useEffect(() => {
-    if (type !== 'native') return;
-    const wrapper = nativeWrapperRef.current;
-    if (!wrapper) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    // Avoid duplicate script injection in the same container
-    const existingScript = document.querySelector(`script[src="${NATIVE_SCRIPT_SRC}"]`);
-    if (existingScript) {
-      existingScript.remove();
+    let cancelled = false;
+
+    if (type === 'native') {
+      // Remove any stale native script so it re-initializes cleanly on route change
+      const existing = document.querySelector(`script[src="${NATIVE_SCRIPT_SRC}"]`);
+      if (existing) existing.remove();
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.setAttribute('fetchpriority', 'high');
+      script.setAttribute('data-cfasync', 'false');
+      script.src = NATIVE_SCRIPT_SRC;
+      container.appendChild(script);
+
+      return () => {
+        cancelled = true;
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
     }
 
-    const script = document.createElement('script');
-    script.async = true;
-    script.setAttribute('fetchpriority', 'high');
-    script.setAttribute('data-cfasync', 'false');
-    script.src = NATIVE_SCRIPT_SRC;
-    wrapper.appendChild(script);
+    const unit = ADSTERRA_UNITS[type];
+    if (!unit) return;
+
+    // Queue banner script injection sequentially so window.atOptions is isolated per banner
+    bannerQueue = bannerQueue.then(
+      () =>
+        new Promise((resolve) => {
+          if (cancelled || !containerRef.current) {
+            resolve();
+            return;
+          }
+
+          // Clear previous ad content if re-mounting
+          containerRef.current.innerHTML = '';
+
+          // Set global atOptions right before loading this banner's script
+          window.atOptions = {
+            key: unit.key,
+            format: 'iframe',
+            height: unit.height,
+            width: unit.width,
+            params: {},
+          };
+
+          const invokeScript = document.createElement('script');
+          invokeScript.type = 'text/javascript';
+          invokeScript.setAttribute('data-cfasync', 'false');
+          invokeScript.src = unit.src;
+
+          const finish = () => setTimeout(resolve, 250);
+          invokeScript.onload = finish;
+          invokeScript.onerror = finish;
+
+          containerRef.current.appendChild(invokeScript);
+        })
+    );
 
     return () => {
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
+      cancelled = true;
+      if (container) container.innerHTML = '';
     };
   }, [type]);
 
   if (type === 'native') {
     return (
       <div
-        ref={nativeWrapperRef}
+        ref={containerRef}
         style={{
           width: '100%',
           maxWidth: '900px',
-          margin: '20px auto',
-          padding: '10px 12px',
-          minHeight: '120px',
+          margin: '16px auto',
           textAlign: 'center',
           overflow: 'hidden',
-          borderRadius: '14px',
-          background: 'rgba(248, 250, 252, 0.7)',
-          border: '1px solid rgba(226, 232, 240, 0.8)',
           boxSizing: 'border-box',
           ...style,
         }}
       >
-        {label && (
-          <div
-            style={{
-              fontSize: '10px',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: '#94a3b8',
-              marginBottom: '6px',
-              fontWeight: 600,
-            }}
-          >
-            Advertisement
-          </div>
-        )}
         <div id={NATIVE_CONTAINER_ID} />
       </div>
     );
@@ -93,48 +118,16 @@ const AdsterraAd = ({ type = 'banner-320x50', style = {}, label = true }) => {
   const unit = ADSTERRA_UNITS[type];
   if (!unit) return null;
 
-  const iframeDoc = `<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <style>
-      html, body {
-        margin: 0;
-        padding: 0;
-        overflow: hidden;
-        background: transparent;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: ${unit.width}px;
-        height: ${unit.height}px;
-      }
-    </style>
-  </head>
-  <body>
-    <script>
-      atOptions = {
-        'key' : '${unit.key}',
-        'format' : 'iframe',
-        'height' : ${unit.height},
-        'width' : ${unit.width},
-        'params' : {}
-      };
-    </script>
-    <script data-cfasync="false" src="${unit.src}"></script>
-  </body>
-</html>`;
-
   return (
     <div
       style={{
         width: '100%',
-        margin: '16px auto',
+        margin: '14px auto',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: `${unit.height + (label ? 20 : 0)}px`,
+        minHeight: `${unit.height}px`,
         overflow: 'hidden',
         ...style,
       }}
@@ -153,21 +146,16 @@ const AdsterraAd = ({ type = 'banner-320x50', style = {}, label = true }) => {
           Advertisement
         </span>
       )}
-      <iframe
-        title={`adsterra-${type}`}
-        srcDoc={iframeDoc}
-        width={unit.width}
-        height={unit.height}
-        frameBorder="0"
-        scrolling="no"
-        loading="lazy"
-        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-top-navigation-by-user-activation"
+      <div
+        ref={containerRef}
         style={{
-          border: 'none',
-          overflow: 'hidden',
-          display: 'block',
+          width: `${unit.width}px`,
+          minHeight: `${unit.height}px`,
           maxWidth: '100%',
-          borderRadius: '8px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
         }}
       />
     </div>
