@@ -132,10 +132,10 @@ function AppContent() {
         </Routes>
       </div>
       
-      {/* Global Clean Bottom Banner across all pages (except admin/settings/home) */}
+      {/* Global Clean Bottom Native Banner across all pages (except admin/settings/home) */}
       {!['/admin-upload', '/settings', '/'].includes(location.pathname) && (
         <div style={{ padding: '4px 16px 12px', maxWidth: '1200px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-          <AdsterraAd type="banner-320x50" />
+          <AdsterraAd type="native" />
         </div>
       )}
 

@@ -1816,9 +1816,9 @@ const HomePage = () => {
         )}
       </div>
 
-      {/* Clean Non-Intrusive 320x50 Banner Below Search & Live List */}
+      {/* High-CPM Native Banner right below Live Trains List (High Visibility, Non-Intrusive) */}
       <div style={{ padding: '0 16px', maxWidth: '1200px', margin: '0 auto' }}>
-        <AdsterraAd type="banner-320x50" />
+        <AdsterraAd type="native" />
       </div>
 
       {/* App Download Banner */}
@@ -2118,9 +2118,9 @@ const HomePage = () => {
         </div>
       </div>
 
-      {/* Clean Native Banner Below News & Blogs */}
+      {/* Clean 320x50 Banner Below News & Blogs */}
       <div style={{ padding: '0 20px', maxWidth: '1200px', margin: '0 auto' }}>
-        <AdsterraAd type="native" />
+        <AdsterraAd type="banner-320x50" />
       </div>
 
       {/* ================= POPULAR TRAIN ROUTES DIRECTORY ================= */}
