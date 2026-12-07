@@ -5,7 +5,6 @@ import {
   RefreshCw, Search, ShieldCheck, Zap, Radio, MapPin, Send, HelpCircle, ChevronDown, ChevronUp, Train
 } from 'lucide-react';
 import Navbar from './components/Navbar';
-import AdsterraAd from '../components/AdsterraAd';
 import { trains } from '../data/trainData';
 
 const API_BASE_URL = typeof window !== 'undefined' && 
@@ -541,9 +540,6 @@ const LiveTrainsPage = () => {
             </button>
           </div>
         </div>
-
-        {/* Clean 320x50 Banner Below Filter Bar */}
-        <AdsterraAd type="banner-320x50" style={{ margin: '8px auto 16px' }} />
 
         {/* Live Active Trains Section */}
         {filterMode !== 'popular' && (

@@ -14,7 +14,6 @@ import TrainPopupCard from './components/TrainPopupCard';
 import LineDiagramView from './components/LineDiagramView';
 import CoachPositionView from './components/CoachPositionView';
 import StationAlarmModal, { alarmAudioPlayer } from './components/StationAlarmModal';
-import AdsterraAd from '../components/AdsterraAd';
 import {
   calculateDistance,
   calculateBearing,
@@ -2123,9 +2122,6 @@ const TrackingPage = () => {
                 </div>
               );
             })()}
-
-            {/* Clean Non-Intrusive 320x50 Banner Below Status Box */}
-            <AdsterraAd type="banner-320x50" style={{ margin: '10px auto 14px' }} />
 
             {/* পরবর্তী স্টেশন বড় হেডিং */}
             <div style={{ marginBottom: '14px' }}>

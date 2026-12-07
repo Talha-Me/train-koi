@@ -6,7 +6,6 @@ import {
 } from 'lucide-react';
 import Navbar from './components/Navbar';
 import { blogs as staticBlogs } from '../data/blogData';
-import AdsterraAd from '../components/AdsterraAd';
 
 const FALLBACK_IMG = '/homeimg.png';
 const FONT_SIZES = [16.5, 18, 20];
@@ -383,11 +382,6 @@ const API_BASE_URL = isLocal ? 'http://localhost:5001' : 'https://train-koi.onre
           </figure>
         )}
 
-        {/* Slim Non-Intrusive 320x50 Banner */}
-        <div style={{ maxWidth: '700px', margin: '12px auto 0', padding: '0 16px' }}>
-          <AdsterraAd type="banner-320x50" />
-        </div>
-
         {/* Body */}
         <div className="bd-body">
           {blocks.map((b, i) => {
@@ -409,7 +403,6 @@ const API_BASE_URL = isLocal ? 'http://localhost:5001' : 'https://train-koi.onre
 
       {/* End of article */}
       <section className="bd-end">
-        <AdsterraAd type="banner-300x250" style={{ marginBottom: '20px' }} />
         <div className="bd-ticket">
           <p>লেখাটি কাজে লাগলে অন্যদের সাথে শেয়ার করুন</p>
           <button className="bd-btn" onClick={handleShare}>

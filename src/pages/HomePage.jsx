@@ -802,7 +802,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { trains } from '../data/trainData'; 
-import AdsterraAd from '../components/AdsterraAd';
 
 import {
   Search, MapPin, Settings, Bell, Navigation, ArrowRightLeft, X,
@@ -1816,11 +1815,6 @@ const HomePage = () => {
         )}
       </div>
 
-      {/* High-CPM Native Banner right below Live Trains List (High Visibility, Non-Intrusive) */}
-      <div style={{ padding: '0 16px', maxWidth: '1200px', margin: '0 auto' }}>
-        <AdsterraAd type="native" />
-      </div>
-
       {/* App Download Banner */}
       {isMobile && (
         <div style={{ margin: '10px 20px 25px', background: 'linear-gradient(135deg, #005a38 0%, #00331e 100%)', borderRadius: '24px', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 10px 25px rgba(0, 51, 30, 0.25)', border: '1px solid rgba(255, 255, 255, 0.1)', position: 'relative', overflow: 'hidden' }}>
@@ -2116,11 +2110,6 @@ const HomePage = () => {
             </article>
           ))}
         </div>
-      </div>
-
-      {/* Clean 320x50 Banner Below News & Blogs */}
-      <div style={{ padding: '0 20px', maxWidth: '1200px', margin: '0 auto' }}>
-        <AdsterraAd type="banner-320x50" />
       </div>
 
       {/* ================= POPULAR TRAIN ROUTES DIRECTORY ================= */}

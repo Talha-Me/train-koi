@@ -5,7 +5,6 @@ import {
   BookOpen, Sparkles, RefreshCw, Compass, WifiOff, Newspaper
 } from 'lucide-react';
 import Navbar from './components/Navbar';
-import AdsterraAd from '../components/AdsterraAd';
 import { blogs as staticBlogs } from '../data/blogData';
 
 const FALLBACK_IMG = '/homeimg.png';
@@ -242,7 +241,6 @@ const API_BASE_URL = isLocal ? 'http://localhost:5001' : 'https://train-koi.onre
           </div>
         ) : featured ? (
           <>
-            <AdsterraAd type="banner-320x50" style={{ margin: '6px auto 18px' }} />
             <div className={`bl-top ${asideItems.length ? 'has-aside' : ''}`}>
               {/* Featured */}
               <article

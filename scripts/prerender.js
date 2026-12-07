@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { trains } from '../src/data/trainData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -954,7 +955,223 @@ async function main() {
     writeHtmlFile(`rail-news/${slug}`, singleNewsHtml);
   }
 
-  console.log('🎉 Pre-rendering completed successfully! All critical pages and blogs now exist as high-speed static HTML.');
+  // ------------------------------------------------------------------
+  // 10. PRE-RENDER ALL TRAIN SCHEDULE PAGES (/schedule & /schedule/:slug)
+  // ------------------------------------------------------------------
+  console.log('🚆 Pre-rendering /schedule and all individual train schedule pages...');
+  const getCleanSlug = (trainName) => {
+    if (!trainName) return '';
+    const englishMatch = trainName.match(/\(([^)]+)\)/);
+    const nameToProcess = englishMatch ? englishMatch[1] : trainName;
+    return nameToProcess.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+  };
+
+  // Group trains by slug so Up & Down directions appear together on each train page
+  const trainsBySlug = new Map();
+  for (const t of trains) {
+    const slug = getCleanSlug(t.name);
+    if (!slug) continue;
+    if (!trainsBySlug.has(slug)) {
+      trainsBySlug.set(slug, []);
+    }
+    trainsBySlug.get(slug).push(t);
+  }
+
+  // 10a. /schedule main directory page
+  const scheduleDirectoryCards = Array.from(trainsBySlug.entries()).map(([slug, group]) => {
+    const primary = group[0];
+    const ids = group.map(g => g.id).join(' / ');
+    return `
+      <a href="/schedule/${slug}" style="display: block; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; text-decoration: none; color: inherit;">
+        <div style="font-size: 16px; font-weight: 800; color: #006a4e; margin-bottom: 4px;">${escapeHtml(primary.name)}</div>
+        <div style="font-size: 13px; color: #475569;">ট্রেন নং: ${escapeHtml(ids)} • রুট: ${escapeHtml(primary.from || '')} ⇄ ${escapeHtml(primary.to || '')}</div>
+        <div style="font-size: 12px; color: #64748b; margin-top: 4px;">সাপ্তাহিক ছুটি: ${escapeHtml(primary.offDay || 'নেই')} • মোট স্টপেজ: ${primary.stations?.length || 0}টি</div>
+      </a>
+    `;
+  }).join('');
+
+  const scheduleDirBody = `
+    ${sharedNav}
+    <main style="max-width: 1000px; margin: 28px auto; padding: 0 16px;">
+      <h1 style="font-size: 26px; color: #0f172a; margin-bottom: 10px;">বাংলাদেশ রেলওয়ে ট্রেনের সময়সূচী ২০২৬</h1>
+      <p style="color: #475569; line-height: 1.7; margin-bottom: 24px;">
+        বাংলাদেশ রেলওয়ের সকল আন্তঃনগর, মেইল ও কমিউটার ট্রেনের অফিশিয়াল সময়সূচী, স্টপেজ তালিকা, সাপ্তাহিক বন্ধের দিন এবং টিকিট বুকিং গাইড। নিচের তালিকা থেকে আপনার পছন্দের ট্রেনে ক্লিক করে বিস্তারিত সময়সূচী দেখুন।
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;">
+        ${scheduleDirectoryCards}
+      </div>
+    </main>
+    ${sharedFooter}
+  `;
+
+  writeHtmlFile('schedule', createPageHtml({
+    template: baseTemplate,
+    title: 'বাংলাদেশ রেলওয়ে ট্রেন সময়সূচী ২০২৬ | সকল আন্তঃনগর ট্রেন - TrainKoi',
+    description: 'বাংলাদেশ রেলওয়ের সকল আন্তঃনগর, মেইল ও কমিউটার ট্রেনের অফিশিয়াল সময়সূচী, ভাড়ার তালিকা, বন্ধের দিন ও স্টপেজ তথ্য ২০২৬।',
+    canonicalUrl: 'https://www.trainkoi.com/schedule',
+    ogType: 'website',
+    bodyHtml: scheduleDirBody,
+    schemaJson: null
+  }));
+
+  // 10b. Individual /schedule/:slug pages
+  let prerenderedSchedules = 0;
+  for (const [slug, group] of trainsBySlug.entries()) {
+    const primary = group[0];
+    const startSt = primary.stations?.[0]?.name?.split('(')[0]?.trim() || primary.from || '';
+    const endSt = primary.stations?.[primary.stations.length - 1]?.name?.split('(')[0]?.trim() || primary.to || '';
+    const offDay = primary.offDay || 'নেই (প্রতিদিন চলে)';
+    const trainIdsStr = group.map(g => g.id).join(' ও ');
+
+    const directionTables = group.map((tr) => {
+      const rows = (tr.stations || []).map((st, idx) => `
+        <tr style="border-bottom: 1px solid #e2e8f0; background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+          <td style="padding: 10px 12px; font-weight: 600; color: #1e293b;">${escapeHtml(st.name)}</td>
+          <td style="padding: 10px 12px; color: #334155;">${escapeHtml(st.arrival || '-')}</td>
+          <td style="padding: 10px 12px; color: #006a4e; font-weight: 700;">${escapeHtml(st.departure || '-')}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <section style="margin-bottom: 28px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; overflow-x: auto;">
+          <h2 style="font-size: 20px; color: #006a4e; margin: 0 0 12px;">
+            ${escapeHtml(tr.name)} (ট্রেন নং ${escapeHtml(String(tr.id))}) — ${escapeHtml(tr.from || '')} থেকে ${escapeHtml(tr.to || '')}
+          </h2>
+          <p style="font-size: 14px; color: #475569; margin: 0 0 14px;">
+            যাত্রা শুরু: <strong>${escapeHtml(tr.stations?.[0]?.departure || '')}</strong> • গন্তব্যে পৌঁছানো: <strong>${escapeHtml(tr.stations?.[tr.stations.length - 1]?.arrival || '')}</strong> • সাপ্তাহিক ছুটি: <strong>${escapeHtml(tr.offDay || 'নেই')}</strong> • মোট স্টপেজ: <strong>${tr.stations?.length || 0}টি</strong>
+          </p>
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 300px;">
+            <thead>
+              <tr style="background: #006a4e; color: #ffffff; text-align: left;">
+                <th style="padding: 10px 12px;">স্টেশনের নাম</th>
+                <th style="padding: 10px 12px;">আগমন (Arrival)</th>
+                <th style="padding: 10px 12px;">প্রস্থান (Departure)</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </section>
+      `;
+    }).join('');
+
+    const faqSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: `${primary.name} ট্রেনের সাপ্তাহিক বন্ধের দিন কবে?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `${primary.name} (ট্রেন নং ${trainIdsStr}) এর সাপ্তাহিক বন্ধের দিন হলো ${offDay}। বাকি দিনগুলোতে ট্রেনটি নিয়মিত চলাচল করে।`
+          }
+        },
+        {
+          '@type': 'Question',
+          name: `${primary.name} কোথা থেকে ছাড়ে এবং কোথায় যায়?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `${primary.name} ট্রেনটি ${startSt} থেকে ${endSt} রুটে নিয়মিত চলাচল করে এবং যাত্রাপথে মোট ${primary.stations?.length || 0}টি স্টেশনে যাত্রাবিরতি দেয়।`
+          }
+        },
+        {
+          '@type': 'Question',
+          name: `${primary.name} ট্রেনের লাইভ লোকেশন কীভাবে জানবো?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `TrainKoi ওয়েবসাইটের লাইভ ট্র্যাকিং পেজে গিয়ে অথবা মোবাইল থেকে SMS অপশনে গিয়ে TR ${primary.id} লিখে 16318 নম্বরে পাঠিয়ে ${primary.name} ট্রেনের লাইভ অবস্থান জানা যায়।`
+          }
+        }
+      ]
+    };
+
+    const trainBody = `
+      ${sharedNav}
+      <main style="max-width: 900px; margin: 24px auto; padding: 0 16px;">
+        <div style="margin-bottom: 14px; font-size: 13px; color: #64748b;">
+          <a href="/" style="color: #006a4e; text-decoration: none;">হোম</a> ›
+          <a href="/schedule" style="color: #006a4e; text-decoration: none;">ট্রেনের সময়সূচী</a> ›
+          <span>${escapeHtml(primary.name)}</span>
+        </div>
+
+        <h1 style="font-size: 26px; line-height: 1.35; color: #0f172a; margin: 0 0 12px;">
+          ${escapeHtml(primary.name)} সময়সূচী, স্টপেজ ও ভ্রমণ গাইড ২০২৬
+        </h1>
+
+        <p style="font-size: 15.5px; line-height: 1.8; color: #334155; margin-bottom: 22px;">
+          <strong>${escapeHtml(primary.name)}</strong> (ট্রেন নম্বর: <strong>${escapeHtml(trainIdsStr)}</strong>) বাংলাদেশ রেলওয়ের একটি অন্যতম জনপ্রিয় ও নির্ভরযোগ্য আন্তঃনগর ট্রেন। এটি নিয়মিত <strong>${escapeHtml(startSt)}</strong> থেকে <strong>${escapeHtml(endSt)}</strong> রুটে যাত্রী পরিবহন করে। নিরাপদ, আরামদায়ক এবং সাশ্রয়ী ভ্রমণের জন্য এই রুটের যাত্রীদের কাছে ট্রেনটি অত্যন্ত জনপ্রিয়। নিচে বাংলাদেশ রেলওয়ের সর্বশেষ অফিশিয়াল সময়সূচী, সকল যাত্রাবিরতি স্টেশন, সাপ্তাহিক ছুটির দিন এবং অনলাইন টিকিট বুকিংয়ের বিস্তারিত নির্দেশিকা দেওয়া হলো।
+        </p>
+
+        ${directionTables}
+
+        <section style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+          <h2 style="font-size: 20px; color: #006a4e; margin: 0 0 12px;">অনলাইন টিকিট বুকিং ও এসএমএস ট্র্যাকিং নির্দেশিকা</h2>
+          <ul style="padding-left: 20px; line-height: 1.8; color: #334155; margin: 0;">
+            <li><strong>অনলাইন টিকিট:</strong> যাত্রার ১০ দিন আগে থেকে বাংলাদেশ রেলওয়ের অফিশিয়াল ওয়েবসাইট <strong>eticket.railway.gov.bd</strong> বা Rail Sheba অ্যাপের মাধ্যমে শোভন চেয়ার, স্নিগ্ধা, এসি সিট এবং এসি বার্থ টিকিট সংগ্রহ করা যায়।</li>
+            <li><strong>এসএমএস ট্র্যাকিং:</strong> মোবাইলের মেসেজ অপশনে গিয়ে <code>TR ${escapeHtml(String(primary.id))}</code> লিখে <strong>16318</strong> নম্বরে পাঠালে ফিরতি মেসেজে ট্রেনের বর্তমান লোকেশন ও বিলম্বের তথ্য জানা যায়।</li>
+            <li><strong>লাইভ জিপিএস ট্র্যাকিং:</strong> TrainKoi-এর লাইভ ট্র্যাকার ব্যবহার করে যেকোনো সময় <a href="/track/${escapeHtml(String(primary.id))}" style="color: #006a4e; font-weight: 700;">${escapeHtml(primary.name)} লাইভ লোকেশন</a> দেখতে পারবেন।</li>
+          </ul>
+        </section>
+
+        <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+          <h2 style="font-size: 20px; color: #006a4e; margin: 0 0 14px;">${escapeHtml(primary.name)} সম্পর্কিত সাধারণ জিজ্ঞাসা (FAQ)</h2>
+          <div style="margin-bottom: 14px;">
+            <h3 style="font-size: 16px; color: #0f172a; margin: 0 0 4px;">১. ${escapeHtml(primary.name)} ট্রেনের সাপ্তাহিক বন্ধের দিন কবে?</h3>
+            <p style="margin: 0; color: #475569; line-height: 1.7;">এই ট্রেনটির সাপ্তাহিক বন্ধের দিন হলো <strong>${escapeHtml(offDay)}</strong>। সপ্তাহের বাকি দিনগুলোতে ট্রেনটি নির্ধারিত সময়সূচী অনুযায়ী চলাচল করে।</p>
+          </div>
+          <div style="margin-bottom: 14px;">
+            <h3 style="font-size: 16px; color: #0f172a; margin: 0 0 4px;">২. ${escapeHtml(primary.name)} কোন কোন স্টেশনে থামে?</h3>
+            <p style="margin: 0; color: #475569; line-height: 1.7;">ট্রেনটি ${escapeHtml(startSt)} থেকে ${escapeHtml(endSt)} যাত্রাপথে মোট ${primary.stations?.length || 0}টি স্টেশনে যাত্রাবিরতি দেয়। উপরের সময়সূচী টেবিলে প্রতিটি স্টেশনের আগমন ও প্রস্থানের সময় দেওয়া আছে।</p>
+          </div>
+          <div>
+            <h3 style="font-size: 16px; color: #0f172a; margin: 0 0 4px;">৩. টিকিট বাতিল করলে কত টাকা রিফান্ড পাওয়া যায়?</h3>
+            <p style="margin: 0; color: #475569; line-height: 1.7;">ট্রেন ছাড়ার ৪৮ ঘণ্টা আগে টিকিট বাতিল করলে ন্যূনতম সার্ভিস চার্জ কেটে বাকি সম্পূর্ণ টাকা ফেরত পাওয়া যায়। ৪৮ ঘণ্টার কম এবং ২৪ ঘণ্টার বেশি হলে ২৫%, ২৪ থেকে ১২ ঘণ্টার মধ্যে ৫০% এবং ১২ থেকে ৬ ঘণ্টার মধ্যে ৭৫% চার্জ কাটা হয়।</p>
+          </div>
+        </section>
+      </main>
+      ${sharedFooter}
+    `;
+
+    const singleTrainHtml = createPageHtml({
+      template: baseTemplate,
+      title: `${primary.name} সময়সূচী ও ভাড়া ২০২৬ | ${startSt} হতে ${endSt} - TrainKoi`,
+      description: `${primary.name} (${trainIdsStr}) ট্রেনের অফিশিয়াল সময়সূচী, ${startSt} থেকে ${endSt} স্টপেজ তালিকা, সাপ্তাহিক বন্ধের দিন (${offDay}) ও টিকিট গাইড ২০২৬।`,
+      canonicalUrl: `https://www.trainkoi.com/schedule/${slug}`,
+      ogType: 'article',
+      bodyHtml: trainBody,
+      schemaJson: faqSchema
+    });
+
+    writeHtmlFile(`schedule/${slug}`, singleTrainHtml);
+    prerenderedSchedules++;
+  }
+  console.log(`✅ Pre-rendered /schedule directory + ${prerenderedSchedules} individual train schedule pages!`);
+
+  // ------------------------------------------------------------------
+  // 11. PRE-RENDER /live-trains and /metro-rail
+  // ------------------------------------------------------------------
+  console.log('🚇 Pre-rendering /live-trains and /metro-rail...');
+  writeHtmlFile('live-trains', createPageHtml({
+    template: baseTemplate,
+    title: 'সচল ট্রেনসমূহ ও লাইভ জিপিএস ট্র্যাকিং ২০২৬ | TrainKoi',
+    description: 'বাংলাদেশ রেলওয়ের বর্তমানে চলমান সকল আন্তঃনগর, মেইল ও কমিউটার ট্রেনের লাইভ জিপিএস লোকেশন এবং রিয়েল-টাইম স্ট্যাটাস দেখুন TrainKoi-তে।',
+    canonicalUrl: 'https://www.trainkoi.com/live-trains',
+    ogType: 'website',
+    bodyHtml: `${sharedNav}<main style="max-width:900px;margin:28px auto;padding:0 16px;"><h1 style="font-size:26px;color:#0f172a;">বাংলাদেশ রেলওয়ে লাইভ ট্রেন ট্র্যাকিং ২০২৬</h1><p style="color:#475569;line-height:1.8;">TrainKoi-এর লাইভ ট্রেন ট্র্যাকিং পোর্টালে বর্তমানে সচল সকল আন্তঃনগর ট্রেনের রিয়েল-টাইম অবস্থান, পরবর্তী স্টেশন, আনুমানিক বিলম্ব এবং গতিবেগ সরাসরি দেখুন। ট্রেনের বিস্তারিত সময়সূচী দেখতে <a href="/schedule" style="color:#006a4e;font-weight:700;">সকল ট্রেনের সময়সূচী</a> পেজে যান।</p></main>${sharedFooter}`,
+    schemaJson: null
+  }));
+
+  writeHtmlFile('metro-rail', createPageHtml({
+    template: baseTemplate,
+    title: 'ঢাকা মেট্রোরেল (MRT Line-6) সময়সূচী, ভাড়া তালিকা ও রুট ম্যাপ ২০২৬ | TrainKoi',
+    description: 'ঢাকা মেট্রোরেলের উত্তরা উত্তর থেকে মতিঝিল পর্যন্ত সকল ১৬টি স্টেশনের সময়সূচী, ভাড়ার চার্ট, র‍্যাপিড পাস ও ভ্রমণ নির্দেশিকা ২০২৬।',
+    canonicalUrl: 'https://www.trainkoi.com/metro-rail',
+    ogType: 'website',
+    bodyHtml: `${sharedNav}<main style="max-width:900px;margin:28px auto;padding:0 16px;"><h1 style="font-size:26px;color:#0f172a;">ঢাকা মেট্রোরেল (MRT Line-6) পূর্ণাঙ্গ গাইড ২০২৬</h1><p style="color:#475569;line-height:1.8;">উত্তরা উত্তর থেকে মতিঝিল পর্যন্ত ঢাকা মেট্রোরেলের মোট ১৬টি স্টেশনের সর্বশেষ সময়সূচী, সর্বনিম্ন ২০ টাকা থেকে সর্বোচ্চ ১০০ টাকার ভাড়া তালিকা, এমআরটি পাস ও র‍্যাপিড পাসে ১০% ছাড় এবং যাত্রীদের জন্য জরুরি নিরাপত্তা নির্দেশিকা জানুন।</p></main>${sharedFooter}`,
+    schemaJson: null
+  }));
+
+  console.log('🎉 Pre-rendering completed successfully! All critical pages, schedules, news and blogs now exist as high-speed static HTML.');
 }
 
 main().catch(err => {

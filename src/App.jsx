@@ -28,7 +28,6 @@ import Disclaimer from './pages/Disclaimer';
 import NewsList from './pages/NewsList';
 import ContentUpload from './pages/ContentUpload';
 import LiveTrainsPage from './pages/LiveTrainsPage';
-import AdsterraAd from './components/AdsterraAd';
 
 // Capacitor for App (Safe import for Web & Native)
 import { Capacitor } from '@capacitor/core';
@@ -61,26 +60,6 @@ function AppContent() {
       }
     }
   }, [location]);
-
-  // Adsterra Social Bar (runs on all public pages, excluded on admin/settings)
-  useEffect(() => {
-    const SOCIAL_BAR_SRC = 'https://bauval.org/14/f244f79d0516479f83d424aeede42378';
-    const isExcluded = ['/admin-upload', '/settings'].includes(location.pathname);
-    const existing = document.querySelector(`script[src="${SOCIAL_BAR_SRC}"]`);
-
-    if (isExcluded) {
-      if (existing) existing.remove();
-      return;
-    }
-
-    if (!existing) {
-      const script = document.createElement('script');
-      script.src = SOCIAL_BAR_SRC;
-      script.async = true;
-      script.setAttribute('data-cfasync', 'false');
-      document.body.appendChild(script);
-    }
-  }, [location.pathname]);
 
   // Capacitor Back Button Handler (Native App Check)
   useEffect(() => {
@@ -152,13 +131,6 @@ function AppContent() {
         </Routes>
       </div>
       
-      {/* Global Clean Bottom Native Banner across all pages (except admin/settings/home) */}
-      {!['/admin-upload', '/settings', '/'].includes(location.pathname) && (
-        <div style={{ padding: '4px 16px 12px', maxWidth: '1200px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-          <AdsterraAd type="native" />
-        </div>
-      )}
-
       <Footer /> 
       <BottomNav />
     </div>

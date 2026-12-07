@@ -6,7 +6,6 @@ import {
   Navigation, Star, TrainFront, LayoutGrid, Info
 } from 'lucide-react';
 import Navbar from './components/Navbar';
-import AdsterraAd from '../components/AdsterraAd';
 
 const MetroPage = () => {
   const navigate = useNavigate();
@@ -82,8 +81,6 @@ const MetroPage = () => {
               <LayoutGrid size={150} />
             </div>
           </section>
-
-          <AdsterraAd type="banner-320x50" style={{ margin: '12px auto 16px' }} />
 
           {/* Desktop/Mobile Split Grid */}
           <div className="responsive-dashboard">
