@@ -44,7 +44,7 @@
 //           <div style={{ marginTop: '25px', fontSize: '13px', color: '#94a3b8' }}>
 //             This site is developed by{" "}
 //             <a
-//               href="https://talhabyteit.vercel.app/"
+//               href="https://www.abutalha.xyz/"
 //               target="_blank"
 //               rel="noopener noreferrer"
 //               style={{ color: '#2ecc71', textDecoration: 'none', fontWeight: '600' }}
@@ -154,7 +154,7 @@ const Footer = () => {
           <div style={{ marginTop: '20px', fontSize: '12.5px', color: '#94a3b8' }}>
             Developed by{" "}
             <a
-              href="https://talhabyteit.vercel.app/"
+              href="https://www.abutalha.xyz/"
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: '#2ecc71', textDecoration: 'none', fontWeight: '600' }}

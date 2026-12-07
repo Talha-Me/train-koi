@@ -1086,7 +1086,7 @@ const AboutUs = () => {
               </a>
 
               <a
-                href="https://talhabyteit.vercel.app/"
+                href="https://www.abutalha.xyz/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="tk-link"
@@ -1168,7 +1168,7 @@ const AboutUs = () => {
             <br />
             Developed and maintained by{' '}
             <a
-              href="https://talhabyteit.vercel.app/"
+              href="https://www.abutalha.xyz/"
               target="_blank"
               rel="noopener noreferrer"
               className="tk-footer-link"

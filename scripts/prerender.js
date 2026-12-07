@@ -234,7 +234,7 @@ async function main() {
           <p style="margin: 0 0 6px;">
             <strong>দায়মুক্তি ঘোষণা (Disclaimer):</strong> ট্রেনকই (TrainKoi) একটি স্বাধীন, কমিউনিটি-চালিত তথ্য ও ট্র্যাকিং প্ল্যাটফর্ম। এটি বাংলাদেশ রেলওয়ে (BR) বা কোনো সরকারি সংস্থার অফিশিয়াল অঙ্গপ্রতিষ্ঠান নয়।
           </p>
-          <p style="margin: 0;">© ২০২৬ ট্রেনকই (TrainKoi). সর্বস্বত্ব সংরক্ষিত • Developed by <a href="https://talhabyteit.vercel.app/" target="_blank" rel="noopener noreferrer" style="color: #4ade80; text-decoration: none;">Talhabyte IT</a></p>
+          <p style="margin: 0;">© ২০২৬ ট্রেনকই (TrainKoi). সর্বস্বত্ব সংরক্ষিত • Developed by <a href="https://www.abutalha.xyz/" target="_blank" rel="noopener noreferrer" style="color: #4ade80; text-decoration: none;">Talhabyte IT</a></p>
         </div>
       </div>
     </footer>
@@ -480,7 +480,7 @@ async function main() {
           <h2 style="font-size: 20px; color: #111827; font-weight: 700; margin: 0 0 14px;">অফিস ঠিকানা ও ডেভেলপমেন্ট পার্টনার</h2>
           <p style="margin: 0 0 8px;"><strong>প্রতিষ্ঠানের নাম:</strong> Talhabyte IT (ডেভেলপার ও টেকনিক্যাল অপারেটর)</p>
           <p style="margin: 0 0 8px;"><strong>অফিস:</strong> ঢাকা, বাংলাদেশ</p>
-          <p style="margin: 0 0 8px;"><strong>ওয়েবসাইট:</strong> <a href="https://talhabyteit.vercel.app/" target="_blank" rel="noopener noreferrer" style="color: #006a4e; font-weight: 700;">talhabyteit.vercel.app ↗</a></p>
+          <p style="margin: 0 0 8px;"><strong>ওয়েবসাইট:</strong> <a href="https://www.abutalha.xyz/" target="_blank" rel="noopener noreferrer" style="color: #006a4e; font-weight: 700;">talhabyteit.vercel.app ↗</a></p>
           <p style="margin: 0;"><strong>কাজের সময়:</strong> শনিবার - বৃহস্পতিবার, সকাল ৯:০০ টা থেকে রাত ৮:০০ টা</p>
         </section>
       </div>
