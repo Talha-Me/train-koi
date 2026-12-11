@@ -79,12 +79,6 @@
     <priority>0.7</priority>
   </url>
 <url>
-    <loc>https://www.trainkoi.com/blog/None</loc>
-    <lastmod>2026-11-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-<url>
     <loc>https://www.trainkoi.com/blog/ac-vs-non-ac-train-coaches-bangladesh-railway-comparison-guide</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
@@ -325,12 +319,6 @@
     <priority>0.9</priority>
   </url>
 <url>
-    <loc>https://www.trainkoi.com/blog/ঢাকা-থেকে-চট্টগ্রাম-ট্রেনে-ভ্রমণ-ট্রেন-বাছাই-থেকে-স্টেশনে-পৌঁছানো-পর্যন্ত-সম্পূর্ণ-গাইড-1790021867190</loc>
-    <lastmod>2026-11-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-<url>
     <loc>https://www.trainkoi.com/blog/ঢাকা-থেকে-টাঙ্গাইল-ট্রেন-সময়সূচি-ও-কম-খরচে-ভ্রমণ-1791553955835</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
@@ -385,37 +373,13 @@
     <priority>0.9</priority>
   </url>
 <url>
-    <loc>https://www.trainkoi.com/blog/প্রথমবার-ট্রেনে-ভ্রমণ-করছেন-নতুন-যাত্রীদের-জন্য-বাংলাদেশের-ট্রেন-ভ্রমণের-সম্পূর্ণ-গাইড-1790021879598</loc>
-    <lastmod>2026-11-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-<url>
     <loc>https://www.trainkoi.com/blog/বাংলাদেশ-রেলওয়ে-ট্রেন-ট্র্যাকিং-কীভাবে-করবেন-sms-দিয়ে-ট্রেনের-অবস্থান-জানার-সহজ-নিয়ম-1790021835993</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 <url>
-    <loc>https://www.trainkoi.com/blog/বাংলাদেশে-ট্রেনে-কোন-সিট-ভালো-জানুন-ট্রেনের-সিট-বাছাই-কোচ-ও-আরামদায়ক-ভ্রমণের-সম্পূর্ণ-গাইড-1790242476291</loc>
-    <lastmod>2026-11-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-<url>
-    <loc>https://www.trainkoi.com/blog/বাংলাদেশে-পরিবার-নিয়ে-ট্রেনে-ভ্রমণ-শিশু-বয়স্ক-ও-পরিবারের-জন্য-সম্পূর্ণ-প্রস্তুতি-গাইড-1790076796783</loc>
-    <lastmod>2026-11-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-<url>
     <loc>https://www.trainkoi.com/blog/বাংলাদেশের-গুরুত্বপূর্ণ-রেলওয়ে-স্টেশনগুলো-কোন-স্টেশন-কোন-রুটের-জন্য-গুরুত্বপূর্ণ-1790021899198</loc>
-    <lastmod>2026-11-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-<url>
-    <loc>https://www.trainkoi.com/blog/বাংলাদেশের-ট্রেনের-সময়সূচি-জানার-সম্পূর্ণ-গাইড-আন্তঃনগর-ট্রেন-স্টপেজ-রুট-ও-যাত্রার-প্রস্তুতি-1790021821914</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -1190,12 +1154,6 @@
   </url>
 <url>
     <loc>https://www.trainkoi.com/schedule/sirajganj-express</loc>
-    <lastmod>2026-11-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-<url>
-    <loc>https://www.trainkoi.com/schedule/sonar-bangla</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
